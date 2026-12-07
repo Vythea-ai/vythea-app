@@ -3,7 +3,7 @@
 //!
 //! One connection out carries every phone's at once, so nothing listens on
 //! the network for it. It is a WebSocket to `/v1/phone/computer` on the
-//! account API, with the account's token as a bearer token and this
+//! relay (vythea-web: phone-relay/), with the account's token as a bearer token and this
 //! computer's public key as `key`, base64url, which is how a phone asks the
 //! relay for this computer. A second connection with the same key replaces
 //! the first.
@@ -62,6 +62,11 @@ pub enum State {
     Refused(String),
 }
 
+/// The relay, a server of its own apart from the account API, which checks
+/// tokens for it. `VYTHEA_RELAY` points it elsewhere, such as
+/// `http://localhost:8790` while working on it.
+const RELAY: &str = "https://relay.vythea.com";
+
 /// Where the relay is, and the account's token: found again before each
 /// try, so a new sign-in counts.
 pub(super) struct Dial {
@@ -73,7 +78,8 @@ pub(super) fn dial() -> Result<Dial, String> {
     let account = crate::auth::account()
         .filter(|account| !account.token.is_empty())
         .ok_or(SIGNED_OUT)?;
-    let url = crate::auth::api("/v1/phone/computer");
+    let base = std::env::var("VYTHEA_RELAY").unwrap_or_else(|_| RELAY.to_owned());
+    let url = format!("{}/v1/phone/computer", base.trim_end_matches('/'));
     let url = match url.split_once("://") {
         Some(("https", rest)) => format!("wss://{rest}"),
         Some(("http", rest)) => format!("ws://{rest}"),

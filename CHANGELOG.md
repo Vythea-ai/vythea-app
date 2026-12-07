@@ -13,6 +13,10 @@ This file is also the App tab of https://vythea.com/changelog.
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-07
+
+- **App** — The Vythea phone app reaches this computer without Tailscale, through Vythea's relay at relay.vythea.com, when the phone is signed in to the same account. The relay passes the phone's messages on without being able to read them; they are encrypted end to end as before. Tailscale is still tried first when the pairing code has its address.
+
 ## [0.1.0-beta.1] - 2026-11-24
 
 - **All** — The first public beta, released from Vythea-ai/vythea-app: the window, the terminal and the gateway with eleven hosted models, downloads and the one-line installers from the GitHub release.
