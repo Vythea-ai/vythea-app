@@ -266,6 +266,12 @@ jobs:
 
   draft:
     needs: [build, static]
+    # Drafted even when the macOS build failed, as GitHub's macOS arm64
+    # runners did for 0.1.0-beta.2: Windows and Linux are checked for below,
+    # and release.ps1 leaves a platform with no files out of the manifest.
+    # Until a macOS build is in a published release, install.sh has none
+    # to give a Mac from releases/latest.
+    if: ${{ !cancelled() && needs.static.result == 'success' }}
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -276,6 +282,20 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Windows and Linux are all there
+        run: |
+          for file in vythea-windows-x64.zip vythea-windows-x64.exe vythea-gui-windows-x64.exe \
+            vythea-linux-x64.tar.gz vythea-linux-x64 vythea-gui-linux-x64 \
+            vythea-linux-x64-musl vythea-linux-arm64-musl; do
+            if [ ! -s "dist/$file" ]; then
+              echo "::error::The build left out $file"
+              exit 1
+            fi
+          done
+          if [ ! -s dist/vythea-macos-arm64.dmg ]; then
+            echo "::warning::No macOS build: this release goes out without one"
+          fi
 
       # A draft is invisible to the account API, which only serves published
       # releases, and a run that is repeated replaces the draft's files.
