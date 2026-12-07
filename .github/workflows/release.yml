@@ -42,7 +42,9 @@ jobs:
           - os: ubuntu-22.04
             target: linux-x64
             exe: ""
-          - os: macos-15
+          # 14, not 15: macos-15's arm64 runners stayed out of reach for
+          # 0.1.0-beta.2, three times over. 14 is Apple silicon as well.
+          - os: macos-14
             target: macos-arm64
             exe: ""
     runs-on: ${{ matrix.os }}
